@@ -16,7 +16,7 @@
 
 假定施力方向垂直于原扳手手柄，延长柄对力臂的贡献为长度乘夹角余弦。根据有效力臂与基准中心距之比换算读数与目标。有效力臂非正或过短时停止给出设定值。
 
-预置方案和演示资料由 `src/domain/` 提供。记录、演算快照和交接凭证存入当前站点的浏览器存储。每次演算保存输入名称、参数和结果，已有签发记录可随结果导出 JSON。首次打开时装载样例，刷新时保留浏览器状态。
+预置方案和演示资料由 `src/domain/` 提供。记录、回执台账、演算快照和实验单存入当前站点的浏览器存储。两批装配回执按回执指纹判重接收，同一工位数值矛盾只进待核、不参与校量；原始回执保留在台账并以快照随实验单导出。首次打开时装载样例，刷新时保留浏览器状态。
 
 ## 使用方式
 
@@ -61,12 +61,13 @@ src/                         浏览器端应用
   domain/                    本项目的业务数据和计算
     records.ts               「夹柄记录」的录入字段与初始样例
     controls.ts              「刻度换算」的参数与对比方案
+    receipts.ts              两批装配回执、配置合成、冲突判定与校量统计
     analysis.ts              按角度求有效力臂与扭矩偏差，反推设定值
   pages/                     路由页面
     Overview.vue             「教具布置」的示例图与当前进度
-    Records.vue              「夹柄记录」的维护、检索和分组筛选
+    Records.vue              「夹柄记录」的原始回执台账、检索与合成配置核对
     Workbench.vue            「刻度换算」的参数调整、选样与复核结果
-    Handoff.vue              「课堂实验单」的历史、签发与凭证下载
+    Handoff.vue              「课堂实验单」的回执接收、签发与凭证下载
     Compare.vue              「演算对照」对照两次演算的参数、输入、指标和发现
   components/                跨页面的界面组件
     FieldInput.vue           按字段类型显示数值、文本或选项输入
@@ -74,17 +75,18 @@ src/                         浏览器端应用
     PlotPanel.vue            把计算结果绘制成条形图或几何图
     RecordEditor.vue         编辑记录与确认删除
     RecordTable.vue          显示业务明细并进入编辑
+    ExperimentSheet.vue      课堂实验单表格：配置、来源批次与待核行
     ResultPanel.vue          组织计算结论、指标、图表与逐项发现
     ScenarioPicker.vue       切换业务预设
     SectionHead.vue          统一页面标题与操作区
   core/                      共享数据模型与本地工作流
     types.ts                 录入记录、计算结果、快照和身份类型
     workspace.ts             项目信息、路由路径、角色权限与数字显示
-    state.ts                 协调记录更新、演算与交接签发
+    state.ts                 协调回执接收、演算与实验单签发
     storage.ts               站点隔离存储、样例装载与读写保护
     validation.ts            字段范围、选项和输入转换规则
     records.ts               记录查找、分组与选样
-    exports.ts               创建和下载交接 JSON
+    exports.ts               创建和下载交接与实验单 JSON
   styles/                    界面样式
     base.css                 配色、字体、表单元素与通用样式
     layout.css               导航、页面栅格和响应式布局

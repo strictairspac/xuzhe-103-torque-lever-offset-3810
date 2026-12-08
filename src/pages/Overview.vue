@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { meta } from '../core/workspace'
-import { evaluate } from '../domain/analysis'
 import { scenarios } from '../domain/controls'
+import { evaluateConfigs, experimentStats, mergeReceipts } from '../domain/receipts'
 import { useWorkspace } from '../store'
 import PlotPanel from '../components/PlotPanel.vue'
 
 const app = useWorkspace()
-const current = computed(() => app.state.runs[0]?.result ?? evaluate(app.state.items, scenarios[0].values))
+const configs = computed(() => mergeReceipts(app.state.receipts))
+const stats = computed(() => experimentStats(configs.value, scenarios[0].values))
+const current = computed(() => app.state.runs[0]?.result
+  ?? evaluateConfigs(configs.value.filter(config => config.status === 'ready'), scenarios[0].values))
 </script>
 
 <template>
@@ -22,7 +25,9 @@ const current = computed(() => app.state.runs[0]?.result ?? evaluate(app.state.i
     </section>
     <div class="overview-grid">
       <section class="panel"><h2>今日工作</h2><p>{{ meta.scenario }}</p><ol class="inline-list"><li v-for="step in meta.playbook.slice(0, 3)" :key="step">{{ step }}</li></ol></section>
-      <section class="panel"><h2>工作区进度</h2><p>{{ app.state.items.length }} 条{{ meta.unit }} · {{ app.state.runs.length }} 份演算 · {{ app.state.handoffs.length }} 份已签发交接凭证</p>
+      <section class="panel"><h2>工作区进度</h2>
+        <p>{{ stats.stationCount }} 个{{ meta.unit }} · 可用校量 {{ stats.usableCount }} · 待核冲突 {{ stats.pendingCount }} · 资料不全 {{ stats.incompleteCount }} · {{ app.state.runs.length }} 份演算</p>
+        <p>来源覆盖 {{ stats.coverage.sourcedFields }} / {{ stats.coverage.totalFields }} 字段（甲批 {{ stats.coverage.byBatch.A }} · 乙批 {{ stats.coverage.byBatch.B }}）</p>
         <RouterLink class="app-link" to="/handoff">查看{{ meta.modules[3] }}</RouterLink>
       </section>
     </div>

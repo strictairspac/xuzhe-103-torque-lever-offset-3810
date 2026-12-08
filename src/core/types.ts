@@ -16,4 +16,58 @@ export type Parameters = Record<string, InputValue>
 export type Role = 'operator' | 'reviewer' | 'reader'
 export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
 export type Handoff = { runId: string; at: string; note: string }
-export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+
+export type BatchCode = 'A' | 'B'
+export type ReceiptFieldKey = 'arm' | 'extension' | 'angle'
+export type Receipt = {
+  key: string
+  batch: BatchCode
+  batchLabel: string
+  receiptId: string
+  station: string
+  name: string
+  arm?: number
+  extension?: number
+  angle?: number
+  note: string
+  receivedAt: string
+}
+export type FieldSource = { batch: BatchCode; batchLabel: string; receiptId: string; value: number }
+export type MergedField = {
+  key: ReceiptFieldKey
+  label: string
+  unit: string
+  value: number | null
+  sources: FieldSource[]
+  conflict: boolean
+  missing: boolean
+}
+export type MergedConfig = {
+  station: string
+  name: string
+  status: 'ready' | 'pending' | 'incomplete'
+  fields: MergedField[]
+  batches: BatchCode[]
+}
+export type ExperimentSignature = {
+  id: string
+  at: string
+  note: string
+  mode: 'ready-only' | 'hold'
+  stationCount: number
+  usableCount: number
+  pendingCount: number
+  incompleteCount: number
+  coverage: { totalFields: number; sourcedFields: number; byBatch: Record<BatchCode, number> }
+  parameters: Parameters
+  configs: MergedConfig[]
+  receipts: Receipt[]
+}
+export type State = {
+  items: Item[]
+  runs: Snapshot[]
+  handoffs: Handoff[]
+  receipts: Receipt[]
+  signatures: ExperimentSignature[]
+  role: Role
+}

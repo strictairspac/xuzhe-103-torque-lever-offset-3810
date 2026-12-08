@@ -8,7 +8,10 @@ export function readState(): State | undefined {
     const data = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (!data || !Array.isArray(data.items) || !Array.isArray(data.runs) || !Array.isArray(data.handoffs)) return
     if (!['operator', 'reviewer', 'reader'].includes(data.role)) return
-    return data
+    // 旧版快照没有回执台账与实验单，补空数组后仍可继续使用。
+    if (!Array.isArray(data.receipts)) data.receipts = []
+    if (!Array.isArray(data.signatures)) data.signatures = []
+    return data as State
   } catch {
     return undefined
   }
